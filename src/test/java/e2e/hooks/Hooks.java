@@ -1,10 +1,8 @@
 package e2e.hooks;
 
-import e2e.config.AppConfiguration;
-import e2e.config.PostgresqlDBConfiguration;
+
 import e2e.config.WebDriverConfig;
-import e2e.stepDefs.APISteps;
-import e2e.support.ScenarioHelper;
+
 import io.cucumber.java.*;
 import io.cucumber.spring.CucumberContextConfiguration;
 import lombok.extern.slf4j.Slf4j;
@@ -28,14 +26,7 @@ import java.util.Map;
  */
 @Slf4j
 @CucumberContextConfiguration
-//@ContextHierarchy({
-//        @ContextConfiguration(classes = AppConfiguration.class),
-//        @ContextConfiguration(classes = PostgresqlDBConfiguration.class),
-//        @ContextConfiguration(classes = WebDriverConfig.class)
-//})
 @ContextConfiguration(classes = {
-        AppConfiguration.class,
-        PostgresqlDBConfiguration.class,
         WebDriverConfig.class
 })
 
@@ -43,11 +34,6 @@ public class Hooks {
     private final Map<String, LocalDateTime> scenarioStartTimes = new HashMap<>();
     private final Map<String, String> stepStartTimes = new HashMap<>();
 
-    @Autowired
-    ScenarioHelper scenarioHelper;
-    @Autowired(required = false)
-    @Lazy
-    APISteps apiSteps;
 
 
     @BeforeAll
@@ -77,7 +63,6 @@ public class Hooks {
 
         MDC.put("scenario", scenarioName);
         log.info("=== Scenario Started in thread {} ===", Thread.currentThread().threadId());
-        scenarioHelper.setScenario(scenario);
     }
 
     @BeforeStep

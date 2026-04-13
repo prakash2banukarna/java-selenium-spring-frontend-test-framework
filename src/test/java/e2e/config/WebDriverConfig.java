@@ -11,14 +11,18 @@ import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
-import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.*;
 
 import java.time.Duration;
 
 @Configuration  //  Spring ignores @Bean methods without this
+@PropertySource("classpath:env-${env:dev}.properties") // First read all the property file data
+@ComponentScan(basePackages = {
+        "e2e.ui.pages",
+        "e2e.stepDefs",
+        "e2e.hooks",
+        "e2e.support"
+})
 public class WebDriverConfig {
 
     @Value("${browser:chrome}")  // defaults to chrome if not set
@@ -38,7 +42,7 @@ public class WebDriverConfig {
                 FirefoxOptions firefoxOptions = new FirefoxOptions();
                 Proxy proxy = new Proxy();
                 proxy.setAutodetect(false);
-                proxy.setNoProxy("localhost,127.0.0.1");  // was "no_proxy-var" — fix this
+                proxy.setNoProxy(System.getenv("no_proxy"));
                 proxy.setNoProxy("no_proxy-var");
                 firefoxOptions.setCapability("proxy", proxy);
                 yield new FirefoxDriver(firefoxOptions);
@@ -55,6 +59,7 @@ public class WebDriverConfig {
                 options.addArguments("--remote-allow-origins=*"); // fixes 403 on WebSocket
                 options.addArguments("--log-level=3");        // suppress Chrome logs
                 options.addArguments("--silent");
+                options.addArguments("--disable-blink-features=AutomationControlled");
                 System.setProperty("webdriver.chrome.silentOutput", "true"); // suppress ChromeDriver stdout
                 yield new ChromeDriver(options);
             }

@@ -1,54 +1,51 @@
-package e2e.Database.uiModels;
+package e2e.ui.pages;
 
-import org.junit.jupiter.api.Assertions;
+import lombok.extern.slf4j.Slf4j;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @Scope("cucumber-glue")
 public class LoginPage extends BasePage {
 
-    // SauceDemo locators
-    @FindBy(how = How.ID, using = "user-name")
-    public WebElement usernameField;
+    @FindBy(how = How.ID, using = "username")
+    private WebElement usernameField;
 
     @FindBy(how = How.ID, using = "password")
-    public WebElement passwordField;
+    private WebElement passwordField;
 
-    By loginButtonBy = By.id("login-button");
+    private final By submitButtonBy = By.cssSelector("button[type='submit']");
 
-    By errorMessageBy = By.cssSelector("[data-test='error']");
-
-    public LoginPage login(String username, String password) {
-        writeText(this.usernameField, username);
-        writeText(this.passwordField, password);
-        jsClick(loginButtonBy);
-        return this;
-    }
-
-    public LoginPage verifyErrorMessage(String expectedText) {
-        String actualText = readText(errorMessageBy);
-        Assertions.assertTrue(actualText.contains(expectedText),
-                "Error message mismatch — Expected: " + expectedText
-                        + " Actual: " + actualText);
-        return this;
-    }
 
     /**
-     * Returns the error message text displayed on failed login.
-     * Used by LoginSteps to verify the actual message against expected.
+     * Navigates to LinkedIn login page, enters credentials and submits.
+     * Waits until the feed/nav is visible to confirm login succeeded.
      */
-    public String getErrorMessage() {
-        return readText(errorMessageBy);
+    public LoginPage login(String username, String password) {
+        driver.get("https://www.linkedin.com/login");
+        log.info("Navigated to LinkedIn login page");
+
+        waitElement(usernameField);
+        writeText(usernameField, username);
+        writeText(passwordField, password);
+        jsClick(submitButtonBy);
+        log.info("Credentials submitted — waiting for redirect");
+
+        // Wait until URL no longer contains 'login' — works for any landing page
+        wait.until(d -> !d.getCurrentUrl().contains("login"));
+        log.info("Login confirmed — landed on: {}", driver.getCurrentUrl());
+
+        return this;
     }
-    
 
     @Override
     public boolean isAt() {
-        return this.wait.until((d) -> this.usernameField.isDisplayed());
+        return wait.until(d -> usernameField.isDisplayed());
     }
 }

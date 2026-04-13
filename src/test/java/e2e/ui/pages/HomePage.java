@@ -1,4 +1,4 @@
-package e2e.Database.uiModels;
+package e2e.ui.pages;
 
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -14,7 +14,7 @@ public class HomePage extends BasePage {
     @Value("${application.url}")
     private String baseURL;
 
-    @FindBy(how = How.CLASS_NAME, using = "nav__button-secondary btn-primary btn-md")
+    @FindBy(how = How.CSS, using = ".nav__button-secondary.btn-primary.btn-md")
     public WebElement loginButton;
 
     public HomePage goToHomePage() {

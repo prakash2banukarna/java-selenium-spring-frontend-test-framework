@@ -36,3 +36,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Never commit credentials or scraped data
+env-dev.properties
+output/

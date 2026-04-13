@@ -1,4 +1,4 @@
-package e2e.Database.uiModels;
+package e2e.ui.pages;
 
 import jakarta.annotation.PostConstruct;
 import org.openqa.selenium.By;
@@ -9,6 +9,8 @@ import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.Duration;
 
 public abstract class BasePage {
     @Autowired
@@ -55,6 +57,11 @@ public abstract class BasePage {
         javascriptExecutor.executeScript("arguments[0].click();", wait.until(ExpectedConditions.visibilityOfElementLocated(by)));
     }
 
+    public void jsClick(WebElement element) {
+        wait.until(ExpectedConditions.visibilityOf(element));
+        javascriptExecutor.executeScript("arguments[0].click();", element);
+    }
+
     //Write Text by using JAVA Generics (You can use both By or WebElement)
     public <T> void writeText(T elementAttr, String text) {
         waitElement(elementAttr);
@@ -84,6 +91,15 @@ public abstract class BasePage {
         } else {
             return ((WebElement) elementAttr).getText();
         }
+    }
+
+    // Add to BasePage.java
+    protected void tryDismiss(By by) {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(5))
+                    .until(ExpectedConditions.elementToBeClickable(by));
+            jsClick(by);
+        } catch (Exception ignored) {}
     }
 
 
