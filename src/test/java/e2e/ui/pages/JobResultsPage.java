@@ -65,8 +65,13 @@ public class JobResultsPage extends BasePage {
             "qa engineer",
             "qa automation",
             "engineer in test",
+            "automation test",
             "quality assurance engineer",
-            "tester"
+            "tester",
+            "test engineer",            // ← ADD — catches "Test Engineer" roles
+            "test lead",                // ← ADD — catches "Automation Test Lead"
+            "qa lead",
+            "test"
     );
 
     // ── Internal state ────────────────────────────────────────────────────────
@@ -187,7 +192,11 @@ public class JobResultsPage extends BasePage {
                 }
             }
 
-            hasNextPage = tryGoToNextPage();
+            if (collected < maxJobs) {
+                hasNextPage = tryGoToNextPage();
+            } else {
+                hasNextPage = false;  // already hit max, don't bother paginating
+            }
             page++;
         }
 
