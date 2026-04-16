@@ -117,13 +117,13 @@ public class JobSearchPage extends BasePage {
 
     private String buildUrl(String encodedKeywords, String tpr,
                             String workType, String geoId) {
-        return "https://www.linkedin.com/jobs/search/"
-                + "?keywords=" + encodedKeywords
-                + "&f_TPR="   + tpr
-                + "&f_WT="    + workType
-                + "&geoId="   + geoId
+        // Use new search-results endpoint LinkedIn switched to
+        return "https://www.linkedin.com/jobs/search-results/"
+                + "?keywords="  + encodedKeywords
+                + "&f_TPR="     + tpr
+                + "&f_WT="      + workType
+                + "&geoId="     + geoId
                 + "&origin=JOB_SEARCH_PAGE_JOB_FILTER";
-        // removed &f_E=4 — was incorrectly applying Mid-Senior filter
     }
 
     @Override

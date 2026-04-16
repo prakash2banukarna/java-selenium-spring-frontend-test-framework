@@ -21,7 +21,7 @@ public class JobSearchSteps {
     @Value("${jobs.output.path:output/jobs.json}")
     private String outputPath;
 
-    @Value("${jobs.max.per.role:20}")
+    @Value("${jobs.max.per.url:25}")
     private int maxPerRole;
 
     @Value("${linkedin.username}")

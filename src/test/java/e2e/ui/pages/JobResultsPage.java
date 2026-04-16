@@ -187,7 +187,11 @@ public class JobResultsPage extends BasePage {
                 }
             }
 
-            hasNextPage = tryGoToNextPage();
+            if (collected < maxJobs) {
+                hasNextPage = tryGoToNextPage();
+            } else {
+                hasNextPage = false;  // already hit max, don't bother paginating
+            }
             page++;
         }
 
