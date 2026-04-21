@@ -49,8 +49,8 @@ public class JobSearchSteps {
 
     @Given("I login to LinkedIn")
     public void iLoginToLinkedIn() {
-        loginPage.login(username, password);
-        log.info("Logged into LinkedIn");
+        loginPage.loginOrLoadSession(username, password);
+        log.info("LinkedIn session ready");
     }
 
     @When("I search and collect jobs filtered by {string}")
@@ -79,7 +79,7 @@ public class JobSearchSteps {
 
             // Pause between searches to avoid rate limiting
             if (i < urls.size() - 1) {
-                long delay = 8000 + (long)(Math.random() * 5000);
+                long delay = 20000 + (long)(Math.random() * 20000);
                 log.info("Waiting {}ms before next search...", delay);
                 Thread.sleep(delay);
             }
@@ -93,6 +93,8 @@ public class JobSearchSteps {
         jobResultsPage.saveCollectedJobs(outputPath);
         log.info("Jobs saved to: '{}'", outputPath);
     }
+
+
 
     private String deriveLabel(String url) {
         String wt  = url.contains("f_WT=2") ? "Remote"
