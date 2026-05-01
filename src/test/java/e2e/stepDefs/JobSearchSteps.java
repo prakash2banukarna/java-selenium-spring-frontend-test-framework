@@ -18,6 +18,9 @@ import java.util.Set;
 @Slf4j
 public class JobSearchSteps {
 
+    @Value("${jobs.max.pages:99}")  // default 99 = effectively no page limit
+    private int maxPages;
+
     @Value("${jobs.output.path:output/jobs.json}")
     private String outputPath;
 
@@ -75,7 +78,7 @@ public class JobSearchSteps {
                 continue;
             }
 
-            jobResultsPage.collectJobs(label, filter, maxPerRole, seenJobIds);
+            jobResultsPage.collectJobs(label, filter, maxPerRole, maxPages, seenJobIds);
 
             // Pause between searches to avoid rate limiting
             if (i < urls.size() - 1) {

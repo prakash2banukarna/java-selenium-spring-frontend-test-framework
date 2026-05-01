@@ -84,7 +84,7 @@ public class JobResultsPage extends BasePage {
     // ─────────────────────────────────────────────────────────────────────────
 
     public void collectJobs(String label, String filterLabel,
-                            int maxJobs, Set<String> seenJobIds) {
+                            int maxJobs, int maxPages, Set<String> seenJobIds) {
 
         if (scrapedAt == null) {
             scrapedAt = LocalDateTime.now()
@@ -100,7 +100,7 @@ public class JobResultsPage extends BasePage {
         int     page        = 1;
         boolean hasNextPage = true;
 
-        while (hasNextPage && collected < maxJobs) {
+        while (hasNextPage && collected < maxJobs && page <= maxPages) {
             log.info("  Page {} — {}", page, label);
 
             tryDismiss(premiumBannerCloseBy);
@@ -192,12 +192,17 @@ public class JobResultsPage extends BasePage {
                 }
             }
 
-            if (collected < maxJobs) {
+            page++;
+
+            // Check page limit BEFORE attempting navigation
+            if (page > maxPages) {
+                log.info("  Page limit ({}) reached — stopping", maxPages);
+                hasNextPage = false;
+            } else if (collected < maxJobs) {
                 hasNextPage = tryGoToNextPage();
             } else {
-                hasNextPage = false;  // already hit max, don't bother paginating
+                hasNextPage = false;
             }
-            page++;
         }
 
         log.info("  Collected {} jobs for '{}' — total so far: {}",
