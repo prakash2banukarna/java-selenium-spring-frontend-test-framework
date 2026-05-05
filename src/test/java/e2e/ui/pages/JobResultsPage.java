@@ -58,21 +58,78 @@ public class JobResultsPage extends BasePage {
 
     // ── Relevance filter ──────────────────────────────────────────────────────
 
-    private static final List<String> RELEVANT_KEYWORDS = List.of(
-            "sdet",
-            "test automation",
-            "automation engineer",
-            "qa engineer",
-            "qa automation",
-            "engineer in test",
-            "automation test",
-            "quality assurance engineer",
-            "tester",
-            "test engineer",            // ← ADD — catches "Test Engineer" roles
-            "test lead",                // ← ADD — catches "Automation Test Lead"
-            "qa lead",
-            "test"
+//    private static final List<String> RELEVANT_KEYWORDS = List.of(
+//            "java developer",
+//            "java engineer",
+//            "java backend",
+//            "backend engineer",
+//            "software engineer",
+//            "full stack java",
+//            "java full stack",
+//            "spring boot",
+//            "java microservices",
+//            "principal java",
+//            "data engineer",
+//            "java kafka",
+//            "java aws",
+//            "java",
+//            "event-driven"
+//    );
+
+    // Jobs containing any of these phrases will be skipped
+    private static final List<String> SPONSORSHIP_BLOCKERS = List.of(
+            "no sponsorship",
+            "not provide sponsorship",
+            "unable to provide sponsorship",
+            "cannot provide sponsorship",
+            "can not provide sponsorship",       // ← add
+            "does not provide sponsorship",
+            "sponsorship is not available",
+            "sponsorship not available",
+            "right to work",
+            "must have right to work",
+            "must already have the right to work",
+            "no visa sponsorship",
+            "visa sponsorship is not",
+            "we do not sponsor",
+            "we are unable to sponsor",
+            "cannot sponsor",
+            "can not sponsor",                   // ← add
+            "unable to sponsor",                 // ← add
+            "do not sponsor visas",              // ← add
+            "not able to sponsor",               // ← add
+            "cannot support visa",               // ← add
+            "can not support visa",              // ← add
+            "only uk citizens",                  // ← add — catches this exact JD
+            "only british citizens",             // ← add
+            "permanent residents only",          // ← add
+            "uk citizens or permanent",          // ← add — catches this exact JD
+            "sc clearance",
+            "sc cleared",
+            "security clearance",
+            "active sc clearance",
+            "must hold sc",
+            "dv clearance",
+            "developed vetting",
+            "security check clearance",
+            "bpss clearance",
+            "strap clearance",
+            "uk eyes only",
+            "indefinite leave to remain",
+            "settled status",
+            "british national",
+            "uk national",
+            "sole british"
     );
+
+    /**
+     * Returns true if the JD contains sponsorship-blocking phrases.
+     * Case-insensitive check.
+     */
+    private boolean isJobBlocked(String description) {
+        String lower = description.toLowerCase();
+        return SPONSORSHIP_BLOCKERS.stream().anyMatch(lower::contains);
+    }
 
     // ── Internal state ────────────────────────────────────────────────────────
 
@@ -96,6 +153,7 @@ public class JobResultsPage extends BasePage {
             return;
         }
 
+        int blocked = 0;
         int     collected   = 0;
         int     page        = 1;
         boolean hasNextPage = true;
@@ -169,11 +227,21 @@ public class JobResultsPage extends BasePage {
 
                     ObjectNode job = extractJob(card, jobId, label);
 
-                    if (!isTitleRelevant(job.path("title").asText())) {
+                    if (!isTitleRelevant(job.path("title").asText(),
+                            job.path("description").asText())) {
                         log.info("  Irrelevant title skipped: '{}'",
                                 job.path("title").asText());
                         continue;
                     }
+
+                    if (isJobBlocked(job.path("description").asText())) {
+                        log.info("  Sponsorship/clearance blocked — skipped: '{}'",
+                                job.path("title").asText());
+                        blocked++;
+                        continue;
+                    }
+
+
 
                     seenJobIds.add(jobId);
                     allCollectedJobs.add(job);
@@ -205,8 +273,8 @@ public class JobResultsPage extends BasePage {
             }
         }
 
-        log.info("  Collected {} jobs for '{}' — total so far: {}",
-                collected, label, allCollectedJobs.size());
+        log.info("  Collected {} jobs for '{}' — {} blocked by sponsorship/clearance — total so far: {}",
+                collected, label, blocked, allCollectedJobs.size());
     }
 
     public void saveCollectedJobs(String outputPath) throws IOException {
@@ -310,10 +378,17 @@ public class JobResultsPage extends BasePage {
         }
     }
 
-    private boolean isTitleRelevant(String title) {
-        String lower = title.toLowerCase();
-        return RELEVANT_KEYWORDS.stream().anyMatch(lower::contains);
+    private boolean isTitleRelevant(String title, String description) {
+        // Use word boundary — "java" must be a standalone word
+        // This prevents "javascript" from matching "java"
+        java.util.regex.Pattern javaPattern =
+                java.util.regex.Pattern.compile("\\bjava\\b",
+                        java.util.regex.Pattern.CASE_INSENSITIVE);
+
+        return javaPattern.matcher(title).find()
+                || javaPattern.matcher(description).find();
     }
+
 
     private String safeRead(By by, String fallback) {
         try {
